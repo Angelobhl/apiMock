@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>apiMock e2e fixture</title>
+  </head>
+  <body>
+    <pre id="out">running…</pre>
+    <script>
+      const PORT = location.port;
+      const report = (payload) =>
+        fetch('/__report', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        }).catch(() => {});
+
+      async function runCase(name, url, init) {
+        try {
+          const res = await fetch(url, init);
+          return { name, ok: true, status: res.status, body: await res.text() };
+        } catch (err) {
+          return { name, ok: false, status: 0, body: String(err.message) };
+        }
+      }
+
+      async function runJsonCase(name, url) {
+        try {
+          const res = await fetch(url);
+          const data = await res.json();
+          return { name, ok: true, status: res.status, json: data };
+        } catch (err) {
+          return { name, ok: false, status: 0, error: String(err.message) };
+        }
+      }
+
+      async function round() {
+        const sameOrigin = await runCase('same-get', '/api/user/list');
+        const crossOrigin = await runCase('cross-get', `http://127.0.0.1:${PORT}/api/user/list`);
+        const crossPost = await runCase('cross-post', `http://127.0.0.1:${PORT}/api/order`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sku: 1 }),
+        });
+        // 页面按 JSON 解析，验证返回的是合法 JSON
+        const parsed = await runJsonCase('json-parse', '/api/user/list');
+        // 走远程 Mock 来源的规则：转发到 mock 服务再把结果返回给页面
+        const remote = await runCase('remote-get', '/api/remote?page=1');
+        // 没有规则命中，必须走真实网络（本地服务器对未知路径返回 404）
+        const unmatched = await runCase('unmatched', '/api/unknown');
+        const results = [sameOrigin, crossOrigin, crossPost, parsed, remote, unmatched];
+        document.getElementById('out').textContent = JSON.stringify(results, null, 2);
+        await report({ results });
+      }
+
+      // 扩展接管标签页需要时间，持续重试直到服务端收到成功的一轮
+      let tries = 0;
+      const timer = setInterval(async () => {
+        tries += 1;
+        await round();
+        if (tries > 40) clearInterval(timer);
+      }, 500);
+    </script>
+  </body>
+</html>

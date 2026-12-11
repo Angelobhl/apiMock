@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>API Mock</title>
+    <link rel="stylesheet" href="sidepanel.css" />
+  </head>
+  <body>
+    <header class="head">
+      <h1>API Mock</h1>
+      <label class="switch" title="总开关">
+        <input type="checkbox" id="globalEnabled" />
+        <span class="track"><span class="knob"></span></span>
+        <span class="switch-label">总开关</span>
+      </label>
+    </header>
+
+    <section class="card tab-card">
+      <div class="tab-row">
+        <span class="dot" id="tabDot"></span>
+        <span class="tab-url" id="tabUrl">当前标签页</span>
+        <span class="tab-state" id="tabState">未接管</span>
+      </div>
+      <button class="btn small" id="attachBtn">接管此标签页</button>
+      <div class="hint error hidden" id="tabError"></div>
+    </section>
+
+    <section class="card recent-card">
+      <div class="recent-head">
+        <span class="section-title">最近请求<span class="count" id="recentCount">0</span></span>
+        <button class="btn small ghost" id="clearRecentBtn">清空</button>
+      </div>
+      <ul class="recent-list" id="recentList"></ul>
+      <p class="empty hidden" id="recentEmpty">接管标签页后，这里会显示最近 20 次接口请求</p>
+      <div class="hint" id="recentHint"></div>
+    </section>
+
+    <section class="card editor hidden" id="editor">
+      <div class="editor-head">
+        <span id="editorTitle">新增规则</span>
+        <button class="btn small ghost" id="cancelBtn">取消</button>
+      </div>
+      <label class="field">
+        <span>接口地址</span>
+        <input type="text" id="fUrl" placeholder="/api/user/list" />
+      </label>
+      <div class="field-row">
+        <label class="field">
+          <span>匹配方式</span>
+          <select id="fMatchType">
+            <option value="contains">包含</option>
+            <option value="exact">精确</option>
+            <option value="regex">正则</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>方法</span>
+          <select id="fMethod">
+            <option>ALL</option>
+            <option>GET</option>
+            <option>POST</option>
+            <option>PUT</option>
+            <option>DELETE</option>
+            <option>PATCH</option>
+            <option>HEAD</option>
+            <option>OPTIONS</option>
+          </select>
+        </label>
+      </div>
+      <div class="field-row">
+        <label class="field wide">
+          <span>mock 来源</span>
+          <select id="fSource">
+            <option value="static">静态数据</option>
+            <option value="remote">远程 Mock</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>延迟 (ms)</span>
+          <input type="number" id="fDelay" value="0" min="0" step="50" />
+        </label>
+      </div>
+      <div id="staticFields">
+        <div class="field-row">
+          <label class="field">
+            <span>状态码</span>
+            <input type="number" id="fStatus" value="200" min="100" max="599" />
+          </label>
+          <label class="field">
+            <span>Content-Type</span>
+            <input type="text" id="fContentType" value="application/json" />
+          </label>
+        </div>
+        <label class="field">
+          <span>返回数据</span>
+          <textarea id="fBody" rows="4" spellcheck="false" placeholder='{"code":0,"data":[]}'></textarea>
+        </label>
+        <div class="hint" id="bodyHint"></div>
+      </div>
+      <div id="remoteFields" class="hidden">
+        <label class="field">
+          <span>远程 Mock 地址</span>
+          <input
+            type="text"
+            id="fRemoteUrl"
+            spellcheck="false"
+            placeholder="http://127.0.0.1:4523/m1/0000000-0-default/users/123"
+          />
+        </label>
+        <div class="hint" id="remoteHint"></div>
+      </div>
+      <details class="extra" id="fixedBox">
+        <summary>固定字段（可选）</summary>
+        <label class="field">
+          <span>字段路径 → 固定值</span>
+          <textarea
+            id="fFixed"
+            rows="3"
+            spellcheck="false"
+            placeholder='{"data.id": "10001", "list[].status": 1}'
+          ></textarea>
+        </label>
+        <div class="hint" id="fixedHint"></div>
+      </details>
+      <div class="editor-actions">
+
+        <button class="btn primary" id="saveBtn">保存规则</button>
+      </div>
+    </section>
+
+    <section class="rules">
+      <div class="rules-head">
+        <span class="section-title">规则<span class="count" id="ruleCount">0</span></span>
+        <button class="btn small ghost" id="addBtn">+ 新增规则</button>
+      </div>
+      <ul class="rule-list" id="ruleList"></ul>
+      <p class="empty hidden" id="emptyHint">还没有规则，点「新增规则」开始</p>
+    </section>
+
+    <script src="sidepanel.js" type="module"></script>
+  </body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "api-mock",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test matcher.test.js json-utils.test.js fixed-fields.test.js request-log.test.js && node test/e2e.mjs",
+    "test:apifox": "node test/live-apifox.mjs"
+  }
+}

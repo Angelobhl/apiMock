@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "API Mock",
+  "version": "1.5.0",
+  "description": "拦截 XHR / Fetch 请求，按接口地址 + 方法匹配并返回自定义 Mock 数据。",
+  "permissions": ["debugger", "storage", "tabs", "sidePanel"],
+  "host_permissions": [
+    "http://127.0.0.1/*",
+    "http://localhost/*",
+    "http://192.168.1.100/*",
+    "http://192.168.1.200/*",
+    "https://mock.apifox.cn/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "API Mock"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  }
+}

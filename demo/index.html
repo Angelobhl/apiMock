@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>API Mock 验证页</title>
+    <style>
+      body {
+        font: 14px/1.6 -apple-system, "PingFang SC", sans-serif;
+        max-width: 720px;
+        margin: 40px auto;
+        padding: 0 16px;
+        color: #1f2430;
+      }
+      h1 {
+        font-size: 18px;
+      }
+      button {
+        display: block;
+        margin: 8px 0;
+        padding: 8px 12px;
+        font: inherit;
+        border: 1px solid #d0d5dc;
+        border-radius: 6px;
+        background: #fff;
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: #2f9e44;
+      }
+      pre {
+        min-height: 60px;
+        padding: 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        white-space: pre-wrap;
+        background: #f4f5f7;
+      }
+      .tip {
+        padding: 10px;
+        border-left: 3px solid #2f9e44;
+        color: #55606e;
+        background: #f0f8f2;
+      }
+      .tag {
+        color: #888;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>API Mock 验证页</h1>
+    <p class="tip">
+      启动方式：<code>cd apiMock/demo &amp;&amp; python3 -m http.server 8080</code>，然后打开
+      <code>http://localhost:8080</code>。<br />
+      同源请求 <code>/api/... </code> 在本服务器上必然 404，用来验证 mock 是否生效；跨源请求用
+      <code>127.0.0.1</code>，与 <code>localhost</code> 不同源。
+    </p>
+
+    <h3>请求</h3>
+    <button data-case="same-get">GET /api/user/list（同源）</button>
+    <button data-case="cross-get">GET http://127.0.0.1:8080/api/user/list（跨源）</button>
+    <button data-case="cross-post">
+      POST http://127.0.0.1:8080/api/order（跨源 + JSON，会触发 CORS 预检）
+    </button>
+    <button data-case="cross-put">
+      PUT http://127.0.0.1:8080/api/user/1（跨源 + JSON，会触发 CORS 预检）
+    </button>
+    <button data-case="clear">清空输出</button>
+
+    <h3>输出</h3>
+    <pre id="out">等待请求…</pre>
+
+    <script>
+      const out = document.getElementById('out');
+      const log = (title, text) => {
+        out.textContent = `${title}\n${text}`;
+      };
+
+      async function show(title, promise) {
+        try {
+          const res = await promise;
+          const text = await res.text();
+          log(
+            title,
+            `status: ${res.status}\ncontent-type: ${res.headers.get('content-type')}\nbody: ${text}`,
+          );
+        } catch (err) {
+          log(title, `请求失败：${err.message}`);
+        }
+      }
+
+      const cases = {
+        'same-get': () =>
+          show(
+            'GET /api/user/list（同源）',
+            fetch('/api/user/list').then((r) => r),
+          ),
+        'cross-get': () =>
+          show(
+            'GET http://127.0.0.1:8080/api/user/list（跨源）',
+            fetch('http://127.0.0.1:8080/api/user/list').then((r) => r),
+          ),
+        'cross-post': () =>
+          show(
+            'POST http://127.0.0.1:8080/api/order（跨源 + JSON）',
+            fetch('http://127.0.0.1:8080/api/order', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ sku: 1 }),
+            }).then((r) => r),
+          ),
+        'cross-put': () =>
+          show(
+            'PUT http://127.0.0.1:8080/api/user/1（跨源 + JSON）',
+            fetch('http://127.0.0.1:8080/api/user/1', {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ name: 'mock' }),
+            }).then((r) => r),
+          ),
+      };
+
+      document.querySelectorAll('button[data-case]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const name = btn.dataset.case;
+          if (name === 'clear') {
+            out.textContent = '等待请求…';
+            return;
+          }
+          cases[name]();
+        });
+      });
+
+      // 页面加载时自动打一次同源请求，方便观察
+      setTimeout(() => cases['same-get'](), 300);
+    </script>
+  </body>
+</html>
